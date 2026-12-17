@@ -1,16 +1,11 @@
 ;; get org mode
 (require 'org)
 ;; load jblow's colorscheme from an .el file
-(load "~/.emacs.d/jblow_colors.el")
-
+;; (load (expand-file-name "jblow_colors.el" user-emacs-directory))
 (ido-mode 1)
 
 ;; some keybinds
 
-;; comment line just like the nvim gods intended
-(define-key evil-normal-state-map (kbd "gcc") 'comment-line)
-
- 
 (setq ring-bell-function 'ignore)
 
 ;;IMPORTANT this is just a bunch of shit ill organise this once i get the hang of it
@@ -26,7 +21,11 @@
 (menu-bar-mode -1)
 (tab-bar-mode -1)
 (scroll-bar-mode -1)
-(setq inhibit-splash-screen t)
+(global-completion-preview-mode 1)
+;; but we keep this coz its cool
+(setq inhibit-splash-screen nil)
+;; tab ugly ui
+(setq tab-bar-show nil)
 ;; we like line numbers dont we ? 
 (global-display-line-numbers-mode)
 (setq display-line-numbers-type 'relative)
@@ -36,59 +35,37 @@
 (setq-default tab-width 4)
 (setq indent-line-function 'insert-tab)
 
+(setq make-backup-files nil
+      auto-save-default nil
+      create-lockfiles nil)
+;; pick a nice font
+(set-face-attribute 'default nil :family "IBM Plex Mono" :height 110)
 
 
-;; this is just some code that evil gives you
+;;corfu stuff
+(global-corfu-mode 1)
+(setq corfu-auto t
+      corfu-auto-delay 0.1
+      corfu-auto-prefix 2)
 ;; Set up package.el to work with MELPA
 (require 'package)
 (add-to-list 'package-archives
              '("melpa" . "https://melpa.org/packages/"))
 (package-initialize)
-
 ;; make sure packages are only installed if you dont have them
 (unless package-archive-contents (package-refresh-contents))
-
-;; ---- download evil mode {
-
-
-;; Download Evil
-(unless (package-installed-p 'evil)
-  (package-install 'evil))
-
-;; Enable Evil
-(require 'evil)
-(evil-mode 1)
+(unless (package-installed-p 'odin-mode)
+  (package-vc-install "https://github.com/mattt-b/odin-mode"))
+(add-to-list 'auto-mode-alist '("\\.odin\\'" . odin-mode))
+(add-to-list 'auto-mode-alist '("\\.zig\\'" . zig-mode))
 (custom-set-variables
- ;; custom-set-variables was added by Custom.
- ;; If you edit it by hand, you could mess it up, so be careful.
- ;; Your init file should contain only one such instance.
- ;; If there is more than one, they won't work right.
- '(package-selected-packages '(evil magit php-mode)))
-
-;; ---- download evil mode }
+ '(package-selected-packages '(evil odin-mode zig-mode magit multiple-cursors corfu))
+ '(package-vc-selected-packages
+   '((odin-mode :vc-backend Git :url
+                "https://github.com/mattt-b/odin-mode"))))
 (custom-set-faces
  ;; custom-set-faces was added by Custom.
  ;; If you edit it by hand, you could mess it up, so be careful.
  ;; Your init file should contain only one such instance.
  ;; If there is more than one, they won't work right.
- '(default ((t (:foreground "#d3b58d" :background "#041818"))))
- '(custom-group-tag-face ((t (:underline t :foreground "lightblue"))) t)
- '(custom-variable-tag-face ((t (:underline t :foreground "lightblue"))) t)
- '(font-lock-builtin-face ((t nil)))
- '(font-lock-comment-face ((t (:foreground "#3fdflf"))))
- '(font-lock-function-name-face ((((class color) (background dark)) (:foreground "white"))))
- '(font-lock-keyword-face ((t (:foreground "white"))))
- '(font-lock-string-face ((t (:foreground "#0fdfaf"))))
- '(font-lock-variable-name-face ((((class color) (background dark)) (:foreground "#c8d4ec"))))
- '(font-lock-warning-face ((t (:foreground "#504038"))))
- '(highlight ((t (:foreground "navyblue" :background "darkseagreen2"))))
- '(mode-line ((t (:inverse-video t))))
- '(region ((t (:background "blue"))))
- '(widget-field-face ((t (:foreground "white"))) t)
- '(widget-single-line-field-face ((t (:background "darkgray"))) t))
-
-;; vi mode for package list
-(evil-set-initial-state 'package-menu-mode 'motion)
-
-(require 'php-mode)
-(add-to-list 'auto-mode-alist '("\\.php\\'" . php-mode))
+ )
