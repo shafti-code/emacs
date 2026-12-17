@@ -1,3 +1,23 @@
+;;packages come first
+
+(package-initialize)
+(add-to-list 'package-archives '("melpa" . "https://melpa.org/packages/") t)
+(setq use-package-always-ensure t)
+ 
+ (use-package corfu
+   :init (global-corfu-mode 1)
+   :custom (corfu-auto t))
+
+(use-package odin-mode
+  :vc (:url "https://github.com/mattt-b/odin-mode")
+  :hook (odin-mode . eglot-ensure))
+(use-package zig-mode
+  :hook (zig-mode . eglot-ensure))            
+
+(use-package multiple-cursors)
+
+(use-package magit)
+
 ;; get org mode
 (require 'org)
 ;; load jblow's colorscheme from an .el file
@@ -41,31 +61,21 @@
 ;; pick a nice font
 (set-face-attribute 'default nil :family "IBM Plex Mono" :height 110)
 
+;;smooth scrolling
+(setq pixel-scroll-precision-interpolate-page t)
+(defalias 'scroll-up-command   #'pixel-scroll-interpolate-down)
+(defalias 'scroll-down-command #'pixel-scroll-interpolate-up)
 
-;;corfu stuff
-(global-corfu-mode 1)
-(setq corfu-auto t
-      corfu-auto-delay 0.1
-      corfu-auto-prefix 2)
-;; Set up package.el to work with MELPA
-(require 'package)
-(add-to-list 'package-archives
-             '("melpa" . "https://melpa.org/packages/"))
-(package-initialize)
-;; make sure packages are only installed if you dont have them
-(unless package-archive-contents (package-refresh-contents))
-(unless (package-installed-p 'odin-mode)
-  (package-vc-install "https://github.com/mattt-b/odin-mode"))
-(add-to-list 'auto-mode-alist '("\\.odin\\'" . odin-mode))
-(add-to-list 'auto-mode-alist '("\\.zig\\'" . zig-mode))
-(custom-set-variables
- '(package-selected-packages '(evil odin-mode zig-mode magit multiple-cursors corfu))
- '(package-vc-selected-packages
-   '((odin-mode :vc-backend Git :url
-                "https://github.com/mattt-b/odin-mode"))))
-(custom-set-faces
- ;; custom-set-faces was added by Custom.
- ;; If you edit it by hand, you could mess it up, so be careful.
- ;; Your init file should contain only one such instance.
- ;; If there is more than one, they won't work right.
- )
+
+;;scrolling stuff
+(pixel-scroll-precision-mode 1)
+(setq pixel-scroll-precision-interpolate-page t   ; animate PgUp/PgDn
+      scroll-conservatively 101)                  ; follow the cursor one line at a time
+
+(defun smooth-page-down () (interactive) (pixel-scroll-interpolate-down))
+(defun smooth-page-up   () (interactive) (pixel-scroll-interpolate-up))
+(global-set-key (kbd "C-v") #'smooth-page-down)
+(global-set-key (kbd "M-v") #'smooth-page-up)
+
+;;highlight curr line
+(global-hl-line-mode 1)
